@@ -1,3 +1,10 @@
+const connection = new signalR.HubConnectionBuilder()
+  .withUrl("https://nummerplade-gruppegul-c9b3dzhzcgbkefak.swedencentral-01.azurewebsites.net/hubs/notificationHub", {
+    accessTokenFactory: () => localStorage.getItem("ParkingToken") ?? "",
+  })
+  .withAutomaticReconnect()
+  .build();
+  
 const app = Vue.createApp({
     data() {
         return {
@@ -37,6 +44,12 @@ const app = Vue.createApp({
 
     mounted() {
         this.getAllParkings();
+
+        connection.on("ReceiveNotification", (message) => {
+            console.log(message);
+            this.getAllParkings();
+        });
+        connection.start().catch(console.error);
     },
 
     methods: {
