@@ -27,6 +27,9 @@ jobs:
           server-dir: ${{ secrets.SIMPLY_FOLDER }}
           local-dir: ./
           protocol: ftp
-          exclude: |
-            **/.git*
-            **/.github/**
+          include: |
+            index.html
+            css/styles.css
+            css/styles.js
+            js/loginComponents.js
+            js/main.js
