@@ -1,0 +1,40 @@
+
+name: Deploy Vue Project
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Deploy to Simply.com
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.SIMPLY_HOST }}
+          username: ${{ secrets.SIMPLY_USERNAME }}
+          password: ${{ secrets.SIMPLY_PASSWORD }}
+          port: ${{ secrets.SIMPLY_PORT }}
+          server-dir: ${{ secrets.SIMPLY_FOLDER }}
+          local-dir: ./dist/
+          protocol: ftp
