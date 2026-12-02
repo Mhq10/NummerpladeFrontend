@@ -406,13 +406,6 @@
 
 </div>
 
-
-<script src="js/main.js"></script>
-<script src="js/loginComponents.js"></script>
-<script>
-  app.mount("#app");
-  lucide.createIcons();
-</script>
 <script setup lang="ts">
 import { onMounted, onUnmounted } from "vue";
 import { connection } from "@/composables/useSignalR";
@@ -426,6 +419,12 @@ onUnmounted(() => {
   connection.off("ReceiveNotification");
   connection.stop();
 });
+</script>
+<script src="js/main.js"></script>
+<script src="js/loginComponents.js"></script>
+<script>
+  app.mount("#app");
+  lucide.createIcons();
 </script>
 
 </body>
