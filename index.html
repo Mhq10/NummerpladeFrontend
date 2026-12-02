@@ -65,10 +65,9 @@
         </div>
 
         <!-- Login section -->
-        <login-component v-if="Role === ''":base-url="baseUrl"@login-success="handleLogin"></login-component>
 
         <!-- Get Parking Information -->
-        <div v-if="Role !== ''" class="card shadow-sm mb-4">
+        <div class="card shadow-sm mb-4">
 
             <div class="card-header bg-white">
 
@@ -96,8 +95,17 @@
                         <input
                             type="text"
                             class="form-control"
-                            id="search-make"
-                            placeholder="Search by make"
+                            id="search-LicensePlate"
+                            placeholder="Search by License Plate"
+                            v-model="searchLicensePlate">
+                    </div>
+
+                    <div class="col-md-3">
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="search-Make"
+                            placeholder="Search by Make"
                             v-model="searchMake">
                     </div>
 
@@ -105,18 +113,54 @@
                         <input
                             type="text"
                             class="form-control"
-                            id="search-genre"
-                            placeholder="Search by color"
+                            id="search-Model"
+                            placeholder="Search by Model"
+                            v-model="searchModel">
+                    </div>
+
+                    <div class="col-md-3">
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="search-Variant"
+                            placeholder="Search by Variante"
+                            v-model="searchVariant">
+                    </div>
+
+                    <div class="col-md-3">
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="search-Color"
+                            placeholder="Search by Color"
                             v-model="searchColor">
                     </div>
 
                     <div class="col-md-3">
                         <input
-                            type="number"
+                            type="text"
                             class="form-control"
-                            id="search-model"
-                            placeholder="Search by model"
-                            v-model.number="searchModel">
+                            id="search-chassisType"
+                            placeholder="Search by Chassis Type"
+                            v-model="searcChassisType">
+                    </div>
+
+                    <div class="col-md-3">
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="search-entry"
+                            placeholder="Search by Entry Time"
+                            v-model="searchEntryTime">
+                    </div>
+
+                    <div class="col-md-3">
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="search-exit"
+                            placeholder="Search by Exit Time"
+                            v-model="searchExitTime">
                     </div>
 
                 </div>
@@ -134,14 +178,14 @@
                         class="btn btn-primary"
                         id="getRecordsBtn"
                         @click="getAllParkings">
-                        Get Parking Information
+                        Get Parkings
                     </button>
 
                 </div>
 
 
                 <!-- Records table -->
-                <div class="table-responsive" v-if="records.length > 0">
+                <div class="table-responsive">
 
                     <table class="table table-striped table-hover" id="recordsTable">
 
@@ -152,21 +196,22 @@
                                 <th>Make</th>
                                 <th>Model</th>
                                 <th>Color</th>
-                                <th>Year</th>
+                                <th>Entry Time</th>
+                                <th>Exit Time</th>
                             </tr>
 
                         </thead>
 
                         <tbody>
 
-                            <tr v-for="record in records" :key="record.id">
+                            <tr v-for="parking in parkings" :key="parking.id">
 
                                 <td>{{ record.id }}</td>
                                 <td>{{ record.make }}</td>
                                 <td>{{ record.model }}</td>
                                 <td>{{ record.color }}</td>
-                                <td>{{ record.year }}</td>
-
+                                <td>{{ record.entry }}</td>
+                                <td>{{ record.exit }}</td>
                             </tr>
 
                         </tbody>
@@ -189,7 +234,7 @@
 
 
         <!-- Admin section -->
-        <div v-if="Role === 'Admin'" class="card shadow-sm mb-4">
+        <div class="card shadow-sm mb-4">
 
             <div class="card-header bg-white">
 
@@ -325,7 +370,7 @@
         <!-- Footer -->
         <footer class="text-center text-muted py-4">
 
-            <p>DR Music Library &copy; 2026</p>
+            <p>ZPark &copy; 2026</p>
 
         </footer>
 

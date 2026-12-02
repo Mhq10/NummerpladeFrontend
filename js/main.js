@@ -12,6 +12,8 @@ const app = Vue.createApp({
             searchVariant: '',
             searchColor: '',
             searchChassisType: '',
+            searchEntryTime: '',
+            searchExitTime: '',
 
             AddedNumberPlate: null,
             AddedId: null,
@@ -21,7 +23,7 @@ const app = Vue.createApp({
             AddedYear: null,
             AddedDuration: null,
 
-            baseUrl: 'https://localhost:5001'
+            baseUrl: 'nummerplade-gruppegul-c9b3dzhzcgbkefak.swedencentral-01.azurewebsites.net'
         }
     },
 
@@ -31,6 +33,7 @@ const app = Vue.createApp({
                 headers: {
                     'Authorization': `Bearer ${localStorage.getItem('ParkingToken')}`
                 },
+
                 params: {
                     Id: this.searchId,
                     LicensePlate: this.searchLicensePlate,
@@ -38,7 +41,10 @@ const app = Vue.createApp({
                     Model: this.searchModel,
                     Variant: this.searchVariant,
                     Color: this.searchColor,
-                    ChassisType: this.searchChassisType
+                    ChassisType: this.searchChassisType,
+                    EntryTime: this.searchEntryTime,
+                    ExitTime: this.searchExitTime
+
                 } 
             })
                 .then(response => {
@@ -49,67 +55,64 @@ const app = Vue.createApp({
                 });
         },
         
-    
 
-            axios.post(`${this.baseUrl}/api/parkings`, newRecord, {
-                headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('ParkingToken')}`
-                }
-            })
-                .then(response => {
-                    console.log('Parking added:', response.data);
-                    this.getAllParkings(); // Refresh the parkings list after adding
-                })
-                .catch(error => {
-                    console.error('Error adding parking:', error);
-                });
-        },
+        //     axios.post(`${this.baseUrl}/api/parkings`, newRecord, {
+        //         headers: {
+        //             'Authorization': `Bearer ${localStorage.getItem('ParkingToken')}`
+        //         }
+        //     })
+        //         .then(response => {
+        //             console.log('Parking added:', response.data);
+        //         })
+        //         .catch(error => {
+        //             console.error('Error adding parking:', error);
+        //         }),
 
-        updateR() {
-                const newRecord = {
-                    id: this.AddedId,
-                    title: this.AddedTitle,
-                    artist: this.AddedArtist,
-                    genre: this.AddedGenre,
-                    year: this.AddedYear,
-                    duration: this.AddedDuration
-                };
+        // updateR() {
+        //         const newRecord = {
+        //             id: this.AddedId,
+        //             title: this.AddedTitle,
+        //             artist: this.AddedArtist,
+        //             genre: this.AddedGenre,
+        //             year: this.AddedYear,
+        //             duration: this.AddedDuration
+        //         };
 
-                axios.put(`${this.baseUrl}/api/records`, newRecord, {
-                    headers: {
-                        'Authorization': `Bearer ${localStorage.getItem('MusicToken')}`
-                    }   
-                })
-                .then(response => {
-                    console.log('Record updated:', response.data);
-                    this.getAllRecords(); // Refresh the records list after adding
-                })
-                .catch(error => {
-                    console.error('Error adding record:', error);
-                });
-        },
+        //         axios.put(`${this.baseUrl}/api/records`, newRecord, {
+        //             headers: {
+        //                 'Authorization': `Bearer ${localStorage.getItem('MusicToken')}`
+        //             }   
+        //         })
+        //         .then(response => {
+        //             console.log('Record updated:', response.data);
+        //             this.getAllRecords(); // Refresh the records list after adding
+        //         })
+        //         .catch(error => {
+        //             console.error('Error adding record:', error);
+        //         });
+        // },
 
-        deleteParking() {
-            axios.delete(`${this.baseUrl}/api/parkings/${this.AddedId}`, {
-                headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('ParkingToken')}`
-                }
-            }).then(response => {
-                console.log('Parking deleted:', response.data);
-                this.getAllParkings(); // Refresh the parkings list after deletion
-            })
-            .catch(error => {
-                console.error('Error deleting parking:', error);
-            });
-        },
+        // deleteParking() {
+        //     axios.delete(`${this.baseUrl}/api/parkings/${this.AddedId}`, {
+        //         headers: {
+        //             'Authorization': `Bearer ${localStorage.getItem('ParkingToken')}`
+        //         }
+        //     }).then(response => {
+        //         console.log('Parking deleted:', response.data);
+        //         this.getAllParkings(); // Refresh the parkings list after deletion
+        //     })
+        //     .catch(error => {
+        //         console.error('Error deleting parking:', error);
+        //     });
+        // },
 
-        handleLogin(role) {
-            this.Role = role;
-        },
+        // handleLogin(role) {
+        //     this.Role = role;
+        // },
 
-        logout() {
-            localStorage.removeItem('ParkingToken');
-            this.Role = '';
-        }
+        // logout() {
+        //     localStorage.removeItem('ParkingToken');
+        //     this.Role = '';
+        // }
     }
 })
