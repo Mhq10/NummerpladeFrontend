@@ -16,20 +16,57 @@ const app = Vue.createApp({
             searchExitTime: '',
 
             AddedNumberPlate: null,
-            AddedId: null,
-            AddedTitle: null,
-            AddedArtist: null,
-            AddedGenre: null,
-            AddedYear: null,
-            AddedDuration: null,
 
-            baseUrl: 'nummerplade-gruppegul-c9b3dzhzcgbkefak.swedencentral-01.azurewebsites.net'
+            baseUrl: 'https://nummerplade-gruppegul-c9b3dzhzcgbkefak.swedencentral-01.azurewebsites.net'
         }
     },
 
+    computed: {
+        sortedParkings() {
+            const getEntryTimestamp = parking => {
+                const entryTime = parking.entryTime || parking.EntryTime || parking.entry;
+                const timestamp = Date.parse(entryTime);
+                return Number.isNaN(timestamp) ? Number.NEGATIVE_INFINITY : timestamp;
+            };
+
+            return [...this.parkings].sort((first, second) =>
+                getEntryTimestamp(second) - getEntryTimestamp(first)
+            );
+        }
+    },
+
+    mounted() {
+        this.getAllParkings();
+    },
+
     methods: {
+        formatParkingDate(value) {
+            if (!value) return '-';
+
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return '-';
+
+            return new Intl.DateTimeFormat('da-DK', {
+                dateStyle: 'medium'
+            }).format(date);
+        },
+
+        formatParkingTime(value) {
+            if (!value) return '-';
+
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return '-';
+
+            return new Intl.DateTimeFormat('da-DK', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hourCycle: 'h23'
+            }).format(date);
+        },
+
         getAllParkings() {
-            axios.get(`${this.baseUrl}/api/parkings`,{
+            axios.get(`${this.baseUrl}/api/parking`,{
                 headers: {
                     'Authorization': `Bearer ${localStorage.getItem('ParkingToken')}`
                 },
