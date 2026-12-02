@@ -413,6 +413,20 @@
   app.mount("#app");
   lucide.createIcons();
 </script>
+<script setup lang="ts">
+import { onMounted, onUnmounted } from "vue";
+import { connection } from "@/composables/useSignalR";
+
+onMounted(async () => {
+  connection.on("ReceiveNotification", (order) => console.log(order));
+  await connection.start();
+});
+
+onUnmounted(() => {
+  connection.off("ReceiveNotification");
+  connection.stop();
+});
+</script>
 
 </body>
 </html>
