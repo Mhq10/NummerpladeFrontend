@@ -1,5 +1,5 @@
 
-name: Deploy Vue Project
+name: Deploy NummerpladeFrontend
 
 on:
   push:
@@ -17,17 +17,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build
-        run: npm run build
-
       - name: Deploy to Simply.com
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
@@ -36,5 +25,8 @@ jobs:
           password: ${{ secrets.SIMPLY_PASSWORD }}
           port: ${{ secrets.SIMPLY_PORT }}
           server-dir: ${{ secrets.SIMPLY_FOLDER }}
-          local-dir: ./dist/
+          local-dir: ./
           protocol: ftp
+          exclude: |
+            **/.git*
+            **/.github/**
