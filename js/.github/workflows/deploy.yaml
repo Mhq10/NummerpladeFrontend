@@ -1,0 +1,81 @@
+name: Deploy Vue Project
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Install lftp
+        run: sudo apt-get update && sudo apt-get install -y lftp
+
+      - name: Create app_offline.htm
+        run: echo "<html><body>Deploying...</body></html>" > ./app_offline.htm
+
+      - name: Upload app_offline.htm
+        env:
+          FTP_HOST: ${{ secrets.SIMPLY_HOST }}
+          FTP_USERNAME: ${{ secrets.SIMPLY_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.SIMPLY_PASSWORD }}
+          FTP_PORT: ${{ secrets.SIMPLY_PORT }}
+          FTP_FOLDER: ${{ secrets.SIMPLY_FOLDER }}
+        run: |
+          lftp -c "
+            set ftp:ssl-force false;
+            open -u '$FTP_USERNAME','$FTP_PASSWORD' ftp://$FTP_HOST:$FTP_PORT;
+            cd '$FTP_FOLDER';
+            put ./app_offline.htm;
+            bye
+          "
+
+      - name: Wait for application to stop
+        run: sleep 5
+
+      - name: Deploy to Simply.com
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.SIMPLY_HOST }}
+          username: ${{ secrets.SIMPLY_USERNAME }}
+          password: ${{ secrets.SIMPLY_PASSWORD }}
+          port: ${{ secrets.SIMPLY_PORT }}
+          server-dir: ${{ secrets.SIMPLY_FOLDER }}
+          local-dir: ./dist/
+          protocol: ftp
+
+      - name: Remove app_offline.htm
+        env:
+          FTP_HOST: ${{ secrets.SIMPLY_HOST }}
+          FTP_USERNAME: ${{ secrets.SIMPLY_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.SIMPLY_PASSWORD }}
+          FTP_PORT: ${{ secrets.SIMPLY_PORT }}
+          FTP_FOLDER: ${{ secrets.SIMPLY_FOLDER }}
+        run: |
+          lftp -c "
+            set ftp:ssl-force false;
+            open -u '$FTP_USERNAME','$FTP_PASSWORD' ftp://$FTP_HOST:$FTP_PORT;
+            cd '$FTP_FOLDER';
+            rm app_offline.htm;
+            bye
+          "
