@@ -9,9 +9,13 @@
 
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
 
     <!-- Vue -->
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+    <!-- Lucide icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
     <!-- Axios -->
     <script src="https://unpkg.com/axios@1.20.0/dist/axios.min.js"></script>
@@ -27,6 +31,7 @@
         <div class="container">
 
             <a class="navbar-brand fw-bold" href="#">
+                <i data-lucide="car-front" aria-hidden="true"></i>
                 Parking administration
             </a>
 
@@ -41,6 +46,7 @@
                     class="btn btn-danger btn-sm"
                     v-if="Role !== ''"
                     @click="logout">
+                    <i data-lucide="log-out" aria-hidden="true"></i>
                     Logout
                 </button>
 
@@ -56,11 +62,14 @@
         <!-- Page heading -->
         <div class="text-center mb-5">
 
-            <h1 class="fw-bold">Welcome to parking administration</h1>
+            <h1 class="headline mb-3">
+                <i data-lucide="circle-parking" aria-hidden="true"></i>
+                Welcome to parking administration
+            </h1>
 
-            <p class="text-muted">
+            <h4 class="text-muted" >
                 Manage and explore the current parking information.
-            </p>
+            </h4>
 
         </div>
 
@@ -123,7 +132,7 @@
                             type="text"
                             class="form-control"
                             id="search-Variant"
-                            placeholder="Search by Variante"
+                            placeholder="Search by Variant"
                             v-model="searchVariant">
                     </div>
 
@@ -166,7 +175,7 @@
                 </div>
 
 
-                <!-- Get records button -->
+                <!-- Get parkings button -->
                 <div class="d-flex justify-content-between align-items-center mb-3">
 
                     <p class="text-muted mb-0">
@@ -176,16 +185,17 @@
                     <button
                         type="button"
                         class="btn btn-primary"
-                        id="getRecordsBtn"
+                        id="getParkingsBtn"
                         @click="getAllParkings">
+                        <i data-lucide="search" aria-hidden="true"></i>
                         Get Parkings
                     </button>
 
                 </div>
 
 
-                <!-- Records table -->
-                <div class="table-responsive">
+                <!-- Parkings table -->
+                <div v-if="sortedParkings.length > 0" class="table-responsive">
 
                     <table class="table table-striped table-hover" id="recordsTable">
 
@@ -193,9 +203,12 @@
 
                             <tr>
                                 <th>Id</th>
+                                <th>License Plate</th>
                                 <th>Make</th>
-                                <th>Model</th>
+                                <!-- <th>Model</th>
+                                <th>Variant</th> -->
                                 <th>Color</th>
+                                <!-- <th>Chassis Type</th> -->
                                 <th>Entry Time</th>
                                 <th>Exit Time</th>
                             </tr>
@@ -204,14 +217,26 @@
 
                         <tbody>
 
-                            <tr v-for="parking in parkings" :key="parking.id">
+                            <tr v-for="parking in sortedParkings" :key="parking.id">
 
-                                <td>{{ record.id }}</td>
-                                <td>{{ record.make }}</td>
-                                <td>{{ record.model }}</td>
-                                <td>{{ record.color }}</td>
-                                <td>{{ record.entry }}</td>
-                                <td>{{ record.exit }}</td>
+                                <td>{{ parking.id }}</td>
+                                <td>{{ parking.car?.licensePlate || '-' }}</td>
+                                <td>{{ parking.car?.variant?.model?.make?.name || '-' }}</td>
+                                <!-- <td>{{ parking.car?.variant?.model?.name || '-' }}</td> -->
+                                <!-- <td>{{ parking.car?.variant?.name || '-' }}</td> -->
+                                <td>{{ parking.car?.color?.name || '-' }}</td>
+                                <!-- <td>{{ parking.car?.chassisType?.name || '-' }}</td> -->
+                                <td>
+                                    <div class="fw-semibold">{{ formatParkingDate(parking.entryTime) }}</div>
+                                    <small class="text-muted">{{ formatParkingTime(parking.entryTime) }}</small>
+                                </td>
+                                <td>
+                                    <template v-if="parking.exitTime">
+                                        <div class="fw-semibold">{{ formatParkingDate(parking.exitTime) }}</div>
+                                        <small class="text-muted">{{ formatParkingTime(parking.exitTime) }}</small>
+                                    </template>
+                                    <span v-else>Still parked</span>
+                                </td>
                             </tr>
 
                         </tbody>
@@ -224,7 +249,7 @@
                 <!-- Empty message -->
                 <div v-else class="alert alert-info mb-0">
 
-                    No parkings available. Click the button to load parkings.
+                    No parkings available.
 
                 </div>
 
@@ -341,6 +366,7 @@
                         class="btn btn-success"
                         id="addParkingBtn"
                         @click="addParking">
+                        <i data-lucide="plus" aria-hidden="true"></i>
                         Add Parking
                     </button>
 
@@ -349,6 +375,7 @@
                         class="btn btn-warning"
                         id="updateParkingBtn"
                         @click="updateParking">
+                        <i data-lucide="refresh-cw" aria-hidden="true"></i>
                         Update Parking
                     </button>
 
@@ -357,6 +384,7 @@
                         class="btn btn-danger"
                         id="deleteParkingBtn"
                         @click="deleteParking">
+                        <i data-lucide="trash-2" aria-hidden="true"></i>
                         Delete Parking
                     </button>
 
@@ -383,6 +411,7 @@
 <script src="js/loginComponents.js"></script>
 <script>
   app.mount("#app");
+  lucide.createIcons();
 </script>
 
 </body>
