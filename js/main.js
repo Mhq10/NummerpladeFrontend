@@ -124,9 +124,11 @@ const app = Vue.createApp({
         addParking() {
             const url = `${this.baseUrl}/api/parking`;
 
+            const licensePlateUpperCase = this.manuelLicensePlate.toUpperCase();
+
             console.log('POST URL:', url);
             console.log('Request body:', {
-                licensePlate: this.manuelLicensePlate
+                licensePlate: licensePlateUpperCase
             });
 
             axios.post(url, null, {
