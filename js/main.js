@@ -146,8 +146,34 @@ const app = Vue.createApp({
             .catch(error => {
                 console.error('Request failed:', error);
             });
-        }
+        },
 
+        updateParking(){
+            const url = `${this.baseUrl}/api/parking`;
+
+            const licensePlateUpperCase = this.manuelLicensePlate.toUpperCase();
+
+            console.log('POST URL:', url);
+            console.log('Request body:', {
+                licensePlate: licensePlateUpperCase
+            });
+
+            axios.put(url, null, {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('ParkingToken')}`
+                },
+
+                params: {
+                    licensePlate: this.manuelLicensePlate
+                }
+            })
+            .then(response => {
+                console.log('Parking updated:', response.data);
+            })
+            .catch(error => {
+                console.error('Request failed:', error);
+            });
+        },
 
         // updateR() {
         //         const newRecord = {
