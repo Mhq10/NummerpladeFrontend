@@ -23,6 +23,7 @@ const app = Vue.createApp({
             searchExitTime: '',
 
             AddedNumberPlate: null,
+            manuelLicensePlate: '',
 
             activeParkingsCheck: false,
 
@@ -118,19 +119,33 @@ const app = Vue.createApp({
                     console.error('Error fetching parkings:', error);
                 });
         },
-        
 
-        //     axios.post(`${this.baseUrl}/api/parkings`, newRecord, {
-        //         headers: {
-        //             'Authorization': `Bearer ${localStorage.getItem('ParkingToken')}`
-        //         }
-        //     })
-        //         .then(response => {
-        //             console.log('Parking added:', response.data);
-        //         })
-        //         .catch(error => {
-        //             console.error('Error adding parking:', error);
-        //         }),
+
+        addParking() {
+            const url = `${this.baseUrl}/api/parking`;
+
+            console.log('POST URL:', url);
+            console.log('Request body:', {
+                licensePlate: this.manuelLicensePlate
+            });
+
+            axios.post(url, null, {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('ParkingToken')}`
+                },
+
+                params: {
+                    licensePlate: this.manuelLicensePlate
+                }
+            })
+            .then(response => {
+                console.log('Parking added:', response.data);
+            })
+            .catch(error => {
+                console.error('Request failed:', error);
+            });
+        }
+
 
         // updateR() {
         //         const newRecord = {
