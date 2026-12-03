@@ -24,11 +24,25 @@ const app = Vue.createApp({
 
             AddedNumberPlate: null,
 
+            activeParkingsCheck: false,
+
             baseUrl: 'https://nummerplade-gruppegul-c9b3dzhzcgbkefak.swedencentral-01.azurewebsites.net'
         }
     },
 
     computed: {
+        filteredParkings(){
+            let result = [...this.parkings];
+
+            if(this.activeParkingsCheck){
+                result = result.filter(parking =>
+                    !parking.exitTime && !parking.ExitTime
+                );
+            }
+
+            return result;
+        },
+
         sortedParkings() {
             const getEntryTimestamp = parking => {
                 const entryTime = parking.entryTime || parking.EntryTime || parking.entry;
@@ -36,7 +50,7 @@ const app = Vue.createApp({
                 return Number.isNaN(timestamp) ? Number.NEGATIVE_INFINITY : timestamp;
             };
 
-            return [...this.parkings].sort((first, second) =>
+            return [...this.filteredParkings].sort((first, second) =>
                 getEntryTimestamp(second) - getEntryTimestamp(first)
             );
         }
