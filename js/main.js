@@ -33,15 +33,30 @@ const app = Vue.createApp({
 
     computed: {
         filteredParkings(){
-            let result = [...this.parkings];
+            const matches = (value, search) =>
+             !search || String(value ?? '').toLowerCase().includes(search.trim().toLowerCase());
 
-            if(this.activeParkingsCheck){
-                result = result.filter(parking =>
-                    !parking.exitTime && !parking.ExitTime
-                );
-            }
+            return this.parkings.filter(parking => {
+            if (this.activeParkingsCheck && (parking.exitTime || parking.ExitTime)) {
+                  return false;
+                 }
+                 const entryText = `${parking.entryTime ?? ''} ${this.formatParkingDate(parking.entryTime)}
+                 ${this.formatParkingTime(parking.entryTime)}`;
+                 const exitText = parking.exitTime
+                   ? `${parking.exitTime} ${this.formatParkingDate(parking.exitTime)}
+                   ${this.formatParkingTime(parking.exitTime)}`
+                   : 'still parked';
 
-            return result;
+                 return matches(parking.id, this.searchId) &&
+                   matches(parking.car?.licensePlate, this.searchLicensePlate) &&
+                   matches(parking.car?.variant?.model?.make?.name, this.searchMake) &&
+                   matches(parking.car?.variant?.model?.name, this.searchModel) &&
+                   matches(parking.car?.variant?.name, this.searchVariant) &&
+                   matches(parking.car?.color?.name, this.searchColor) &&
+                   matches(parking.car?.chassisType?.name, this.searchChassisType) &&
+                   matches(entryText, this.searchEntryTime) &&
+                   matches(exitText, this.searchExitTime);
+            });
         },
 
         sortedParkings() {
@@ -68,7 +83,20 @@ const app = Vue.createApp({
     },
 
     methods: {
+        clearFilters() {
+                this.searchId = '';
+                this.searchLicensePlate = '';
+                this.searchMake = '';
+                this.searchModel = '';
+                this.searchVariant = '';
+                this.searchColor = '';
+                this.searchChassisType = '';
+                this.searchEntryTime = '';
+                this.searchExitTime = '';
+                this.activeParkingsCheck = false;
+            },
         formatParkingDate(value) {
+        
             if (!value) return '-';
 
             const date = new Date(value);

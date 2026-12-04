@@ -151,7 +151,7 @@
                             class="form-control"
                             id="search-chassisType"
                             placeholder="Search by Chassis Type"
-                            v-model="searcChassisType">
+                            v-model="searchChassisType">
                     </div>
 
                     <div class="col-md-3">
@@ -173,7 +173,7 @@
                     </div>
 
                 </div>
-
+                
 
                 <!-- Get parkings button -->
                 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -186,17 +186,25 @@
                         <input type="checkbox" id="activeParkings" v-model="activeParkingsCheck" />
                         <label>Only Active Parkings</label>
                     </div>
+                    <div class="d-flex gap-2">
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            id="clearFiltersBtn"
+                            @click="clearFilters">
+                            <i data-lucide="x" aria-hidden="true"></i>
+                            Clear Filters
+                        </button>
 
-
-                    <button
-                        type="button"
-                        class="btn btn-primary"
-                        id="getParkingsBtn"
-                        @click="getAllParkings">
-                        <i data-lucide="search" aria-hidden="true"></i>
-                        Get Parkings
-                    </button>
-
+                        <button
+                            type="button"
+                            class="btn btn-primary"
+                            id="getParkingsBtn"
+                            @click="getAllParkings">
+                            <i data-lucide="search" aria-hidden="true"></i>
+                            Get Parkings
+                        </button>
+                    </div>
                 </div>
 
 
@@ -211,8 +219,8 @@
                                 <th>Id</th>
                                 <th>License Plate</th>
                                 <th>Make</th>
-                                <!-- <th>Model</th>
-                                <th>Variant</th> -->
+                                <th>Model</th>
+                                <!-- <th>Variant</th> -->
                                 <th>Color</th>
                                 <!-- <th>Chassis Type</th> -->
                                 <th>Entry Time</th>
@@ -228,7 +236,7 @@
                                 <td>{{ parking.id }}</td>
                                 <td>{{ parking.car?.licensePlate || '-' }}</td>
                                 <td>{{ parking.car?.variant?.model?.make?.name || '-' }}</td>
-                                <!-- <td>{{ parking.car?.variant?.model?.name || '-' }}</td> -->
+                                <td>{{ parking.car?.variant?.model?.name || '-' }}</td>
                                 <!-- <td>{{ parking.car?.variant?.name || '-' }}</td> -->
                                 <td>{{ parking.car?.color?.name || '-' }}</td>
                                 <!-- <td>{{ parking.car?.chassisType?.name || '-' }}</td> -->
