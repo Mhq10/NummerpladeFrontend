@@ -121,3 +121,12 @@ hr {
     font-weight: 600;
     color: var(--surface-raised);
 }
+
+.clickable-cell {
+        cursor: pointer;
+    }
+
+    .clickable-cell:hover {
+        color: var(--accent-orange) !important;
+        text-decoration: underline;
+    }
