@@ -195,15 +195,6 @@
                             <i data-lucide="x" aria-hidden="true"></i>
                             Clear Filters
                         </button>
-
-                        <button
-                            type="button"
-                            class="btn btn-primary"
-                            id="getParkingsBtn"
-                            @click="getAllParkings">
-                            <i data-lucide="search" aria-hidden="true"></i>
-                            Get Parkings
-                        </button>
                     </div>
                 </div>
 
@@ -234,12 +225,20 @@
                             <tr v-for="parking in sortedParkings" :key="parking.id">
 
                                 <td>{{ parking.id }}</td>
-                                <td>{{ parking.car?.licensePlate || '-' }}</td>
-                                <td>{{ parking.car?.variant?.model?.make?.name || '-' }}</td>
-                                <td>{{ parking.car?.variant?.model?.name || '-' }}</td>
-                                <!-- <td>{{ parking.car?.variant?.name || '-' }}</td> -->
-                                <td>{{ parking.car?.color?.name || '-' }}</td>
-                                <!-- <td>{{ parking.car?.chassisType?.name || '-' }}</td> -->
+                                <td class="clickable-cell" @click="filterByCell('searchLicensePlate',
+                                parking.car?.licensePlate)">
+                                {{ parking.car?.licensePlate}}</td>
+                                <td class="clickable-cell" @click="filterByCell('searchMake',
+                                    parking.car?.variant?.model?.make?.name)">
+                                    {{ parking.car?.variant?.model?.make?.name }}</td>
+                                <td class="clickable-cell" @click="filterByCell('searchModel',
+                                    parking.car?.variant?.model?.name)">
+                                    {{ parking.car?.variant?.model?.name}}</td>
+                                <!-- <td>{{ parking.car?.variant?.name }}</td> -->
+                                <td class="clickable-cell" @click="filterByCell('searchColor',
+                                    parking.car?.color?.name)">
+                                    {{ parking.car?.color?.name}}</td>
+                                <!-- <td>{{ parking.car?.chassisType?.name}}</td> -->
                                 <td>
                                     <div class="fw-semibold">{{ formatParkingDate(parking.entryTime) }}</div>
                                     <small class="text-muted">{{ formatParkingTime(parking.entryTime) }}</small>

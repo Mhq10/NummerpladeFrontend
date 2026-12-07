@@ -95,6 +95,14 @@ const app = Vue.createApp({
                 this.searchExitTime = '';
                 this.activeParkingsCheck = false;
             },
+
+        filterByCell(field, value) {
+            if (!value) return;
+            this.clearFilters();
+            this[field] = value;
+        },
+
+
         formatParkingDate(value) {
         
             if (!value) return '-';
