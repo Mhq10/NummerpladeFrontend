@@ -10,6 +10,7 @@ const app = Vue.createApp({
         return {
             Role: '',
             notificationMessage: '',
+            notificationLicensePlate: '',
 
             parkings: [],
 
@@ -76,7 +77,7 @@ const app = Vue.createApp({
     watch: {
         notificationMessage(message) {
             if (message) {
-                this.$nextTick(() => this.$refs.notificationAcknowledge?.focus());
+                this.$nextTick(() => this.$refs.notificationLicensePlate?.focus());
             }
         }
     },
@@ -191,6 +192,33 @@ const app = Vue.createApp({
             })
             .catch(error => {
                 console.error('Request failed:', error);
+            });
+        },
+
+        addParkingFromNotification() {
+            const url = `${this.baseUrl}/api/parking`;
+            const licensePlateUpperCase = this.notificationLicensePlate.toUpperCase();
+
+            axios.post(url, null, {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('ParkingToken')}`
+                },
+                params: {
+                    licensePlate: licensePlateUpperCase
+                }
+            })
+            .then(response => {
+                console.log('Parking added from notification:', response.data);
+                this.notificationLicensePlate = '';
+                this.notificationMessage = '';
+                this.getAllParkings();
+            })
+            .catch(error => {
+                console.error('Request failed while adding parking from notification:', error);
+                const message = error.response?.data;
+                this.notificationMessage = typeof message === 'string'
+                    ? message
+                    : 'Unable to add parking. Please try again.';
             });
         },
 
