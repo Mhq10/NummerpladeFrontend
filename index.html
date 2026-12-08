@@ -39,13 +39,27 @@
         <section class="notification-dialog">
             <h2 id="notification-title" class="h4">System notification</h2>
             <p id="notification-message" class="mb-4">{{ notificationMessage }}</p>
-            <button
-                type="button"
-                ref="notificationAcknowledge"
-                class="btn btn-primary"
-                @click="notificationMessage = ''">
-                Acknowledge
-            </button>
+            <form @submit.prevent="addParkingFromNotification">
+                <div class="mb-3">
+                    <label for="notification-license-plate" class="form-label">License plate</label>
+                    <input
+                        id="notification-license-plate"
+                        ref="notificationLicensePlate"
+                        type="text"
+                        class="form-control"
+                        placeholder="License Plate"
+                        autocomplete="off"
+                        required
+                        v-model="notificationLicensePlate">
+                </div>
+                <button
+                    type="submit"
+                    class="btn btn-success"
+                    id="notificationAddParkingBtn">
+                    <i data-lucide="plus" aria-hidden="true"></i>
+                    Add Parking
+                </button>
+            </form>
         </section>
     </div>
 

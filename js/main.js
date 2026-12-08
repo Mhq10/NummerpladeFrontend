@@ -16,7 +16,7 @@ const app = Vue.createApp({
     watch: {
         notificationMessage(message) {
             if (message) {
-                this.$nextTick(() => this.$refs.notificationAcknowledge?.focus());
+                this.$nextTick(() => this.$refs.notificationLicensePlate?.focus());
             }
         }
     },
@@ -39,10 +39,58 @@ const app = Vue.createApp({
             }
         },
 
-        handleLogin(role) {
-            localStorage.setItem('ParkingRole', role);
-            this.Role = role;
-            this.startConnection();
+        addParkingFromNotification() {
+            const url = `${this.baseUrl}/api/parking`;
+            const licensePlateUpperCase = this.notificationLicensePlate.toUpperCase();
+
+            axios.post(url, null, {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('ParkingToken')}`
+                },
+                params: {
+                    licensePlate: licensePlateUpperCase
+                }
+            })
+            .then(response => {
+                console.log('Parking added from notification:', response.data);
+                this.notificationLicensePlate = '';
+                this.notificationMessage = '';
+                this.getAllParkings();
+            })
+            .catch(error => {
+                console.error('Request failed while adding parking from notification:', error);
+                const message = error.response?.data;
+                this.notificationMessage = typeof message === 'string'
+                    ? message
+                    : 'Unable to add parking. Please try again.';
+            });
+        },
+
+        updateParking(){
+            const url = `${this.baseUrl}/api/parking`;
+
+            const licensePlateUpperCase = this.manuelLicensePlate.toUpperCase();
+
+            console.log('POST URL:', url);
+            console.log('Request body:', {
+                licensePlate: licensePlateUpperCase
+            });
+
+            axios.put(url, null, {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('ParkingToken')}`
+                },
+
+                params: {
+                    licensePlate: this.manuelLicensePlate
+                }
+            })
+            .then(response => {
+                console.log('Parking updated:', response.data);
+            })
+            .catch(error => {
+                console.error('Request failed:', error);
+            });
         },
 
         logout() {
