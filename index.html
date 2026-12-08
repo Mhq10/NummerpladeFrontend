@@ -167,7 +167,7 @@
                             class="form-control"
                             id="search-chassisType"
                             placeholder="Search by Chassis Type"
-                            v-model="searcChassisType">
+                            v-model="searchChassisType">
                     </div>
 
                     <div class="col-md-3">
@@ -189,7 +189,7 @@
                     </div>
 
                 </div>
-
+                
 
                 <!-- Get parkings button -->
                 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -202,17 +202,16 @@
                         <input type="checkbox" id="activeParkings" v-model="activeParkingsCheck" />
                         <label>Only Active Parkings</label>
                     </div>
-
-
-                    <button
-                        type="button"
-                        class="btn btn-primary"
-                        id="getParkingsBtn"
-                        @click="getAllParkings">
-                        <i data-lucide="search" aria-hidden="true"></i>
-                        Get Parkings
-                    </button>
-
+                    <div class="d-flex gap-2">
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            id="clearFiltersBtn"
+                            @click="clearFilters">
+                            <i data-lucide="x" aria-hidden="true"></i>
+                            Clear Filters
+                        </button>
+                    </div>
                 </div>
 
 
@@ -227,8 +226,8 @@
                                 <th>Id</th>
                                 <th>License Plate</th>
                                 <th>Make</th>
-                                <!-- <th>Model</th>
-                                <th>Variant</th> -->
+                                <th>Model</th>
+                                <!-- <th>Variant</th> -->
                                 <th>Color</th>
                                 <!-- <th>Chassis Type</th> -->
                                 <th>Entry Time</th>
@@ -242,12 +241,20 @@
                             <tr v-for="parking in sortedParkings" :key="parking.id">
 
                                 <td>{{ parking.id }}</td>
-                                <td>{{ parking.car?.licensePlate || '-' }}</td>
-                                <td>{{ parking.car?.variant?.model?.make?.name || '-' }}</td>
-                                <!-- <td>{{ parking.car?.variant?.model?.name || '-' }}</td> -->
-                                <!-- <td>{{ parking.car?.variant?.name || '-' }}</td> -->
-                                <td>{{ parking.car?.color?.name || '-' }}</td>
-                                <!-- <td>{{ parking.car?.chassisType?.name || '-' }}</td> -->
+                                <td class="clickable-cell" @click="filterByCell('searchLicensePlate',
+                                parking.car?.licensePlate)">
+                                {{ parking.car?.licensePlate}}</td>
+                                <td class="clickable-cell" @click="filterByCell('searchMake',
+                                    parking.car?.variant?.model?.make?.name)">
+                                    {{ parking.car?.variant?.model?.make?.name }}</td>
+                                <td class="clickable-cell" @click="filterByCell('searchModel',
+                                    parking.car?.variant?.model?.name)">
+                                    {{ parking.car?.variant?.model?.name}}</td>
+                                <!-- <td>{{ parking.car?.variant?.name }}</td> -->
+                                <td class="clickable-cell" @click="filterByCell('searchColor',
+                                    parking.car?.color?.name)">
+                                    {{ parking.car?.color?.name}}</td>
+                                <!-- <td>{{ parking.car?.chassisType?.name}}</td> -->
                                 <td>
                                     <div class="fw-semibold">{{ formatParkingDate(parking.entryTime) }}</div>
                                     <small class="text-muted">{{ formatParkingTime(parking.entryTime) }}</small>
@@ -298,7 +305,7 @@
 
                     <div class="col-md-4">
 
-                        <label class="form-label">License plate</label>
+                        <label class="form-label">License Plate</label>
 
                         <input
                             type="text"
@@ -312,9 +319,7 @@
 
                 </div>
 
-
                 <hr class="my-4">
-
 
                 <!-- Admin buttons -->
                 <div class="d-flex flex-wrap gap-2">
