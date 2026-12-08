@@ -26,6 +26,22 @@
 
     <div id="app">
 
+    <div
+        v-if="notificationMessage"
+        class="notification-popup alert alert-danger shadow-lg"
+        role="alert"
+        aria-live="assertive">
+        <div class="d-flex align-items-start gap-3">
+            <div class="flex-grow-1">{{ notificationMessage }}</div>
+            <button
+                type="button"
+                class="btn-close btn-close-white"
+                aria-label="Close notification"
+                @click="notificationMessage = ''">
+            </button>
+        </div>
+    </div>
+
     <!-- Navigation bar -->
     <nav class="navbar navbar-dark bg-primary">
         <div class="container">
@@ -299,6 +315,8 @@
                             v-model="manuelLicensePlate">
 
                     </div>
+                
+
                 </div>
 
                 <hr class="my-4">
@@ -323,7 +341,7 @@
                         <i data-lucide="refresh-cw" aria-hidden="true"></i>
                         Update Parking
                     </button>
-                    
+
                 </div>
 
             </div>
