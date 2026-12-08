@@ -397,11 +397,11 @@ const ParkingList = {
                 });
         },
 
-
+        // change
         addParking() {
             const url = `${this.baseUrl}/api/parking`;
 
-            const licensePlateUpperCase = this.manuelLicensePlate.toUpperCase();
+            const licensePlate = this.manuelLicensePlate.toUpperCase();
 
             const formData = new FormData();
 
@@ -410,7 +410,7 @@ const ParkingList = {
                     'Authorization': `Bearer ${localStorage.getItem('ParkingToken')}`
                 },
                 params: {
-                    licensePlate: licensePlateUpperCase
+                    licensePlate: licensePlate
                 }
             })
             .then(response => {
