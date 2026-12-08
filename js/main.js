@@ -9,6 +9,7 @@ const app = Vue.createApp({
     data() {
         return {
             Role: '',
+            notificationMessage: '',
 
             parkings: [],
 
@@ -62,6 +63,7 @@ const app = Vue.createApp({
 
         connection.on("ReceiveNotification", (message) => {
             console.log(message);
+            this.notificationMessage = message;
             this.getAllParkings();
         });
         connection.start().catch(console.error);

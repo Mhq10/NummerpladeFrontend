@@ -26,6 +26,22 @@
 
     <div id="app">
 
+    <div
+        v-if="notificationMessage"
+        class="notification-popup alert alert-danger shadow-lg"
+        role="alert"
+        aria-live="assertive">
+        <div class="d-flex align-items-start gap-3">
+            <div class="flex-grow-1">{{ notificationMessage }}</div>
+            <button
+                type="button"
+                class="btn-close btn-close-white"
+                aria-label="Close notification"
+                @click="notificationMessage = ''">
+            </button>
+        </div>
+    </div>
+
     <!-- Navigation bar -->
     <nav class="navbar navbar-dark bg-primary">
         <div class="container">
@@ -292,84 +308,7 @@
                             v-model="manuelLicensePlate">
 
                     </div>
-
-                    <div class="col-md-4">
-
-                        <label class="form-label">Parking ID</label>
-
-                        <input
-                            type="number"
-                            class="form-control"
-                            id="addedId"
-                            placeholder="Parking ID"
-                            v-model="AddedId">
-
-                    </div>
-
-                    <div class="col-md-4">
-
-                        <label class="form-label">Make</label>
-
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="addedTitle"
-                            placeholder="Make"
-                            v-model="AddedMake">
-
-                    </div>
-
-                    <div class="col-md-4">
-
-                        <label class="form-label">Model</label>
-
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="addedModel"
-                            placeholder="Model"
-                            v-model="AddedModel">
-
-                    </div>
-
-                    <div class="col-md-4">
-
-                        <label class="form-label">Color</label>
-
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="addedColor"
-                            placeholder="Color"
-                            v-model="AddedColor">
-
-                    </div>
-
-                    <div class="col-md-4">
-
-                        <label class="form-label">Year</label>
-
-                        <input
-                            type="number"
-                            class="form-control"
-                            id="addedYear"
-                            placeholder="Release year"
-                            v-model.number="AddedYear">
-
-                    </div>
-
-                    <div class="col-md-4">
-
-                        <label class="form-label">Duration (seconds)</label>
-
-                        <input
-                            type="number"
-                            class="form-control"
-                            id="addedDuration"
-                            placeholder="Duration"
-                            v-model.number="AddedDuration">
-
-                    </div>
+                
 
                 </div>
 
@@ -396,15 +335,6 @@
                         @click="updateParking">
                         <i data-lucide="refresh-cw" aria-hidden="true"></i>
                         Update Parking
-                    </button>
-
-                    <button
-                        type="button"
-                        class="btn btn-danger"
-                        id="deleteParkingBtn"
-                        @click="deleteParking">
-                        <i data-lucide="trash-2" aria-hidden="true"></i>
-                        Delete Parking
                     </button>
 
                 </div>

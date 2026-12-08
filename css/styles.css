@@ -105,6 +105,16 @@ body {
     border-color: #2e5b83;
 }
 
+.notification-popup {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1080;
+    width: min(28rem, calc(100vw - 2rem));
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
 hr {
     border-color: rgba(255, 255, 255, 0.18);
 }
