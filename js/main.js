@@ -55,6 +55,17 @@ const app = Vue.createApp({
             }
         },
 
+        confirmCloseNotification() {
+            const confirmed = window.confirm(
+                'Are you sure you want to close without registering licence plate?'
+            );
+
+            if (confirmed) {
+                this.notificationLicensePlate = '';
+                this.notificationMessage = '';
+            }
+        },
+
         addParkingFromNotification() {
             const url = `${this.baseUrl}/api/parking`;
             const licensePlate = this.notificationLicensePlate.toUpperCase();

@@ -37,6 +37,14 @@
         aria-labelledby="notification-title"
         aria-describedby="notification-message">
         <section class="notification-dialog">
+            <button
+                type="button"
+                class="notification-close"
+                aria-label="Close notification"
+                title="Close notification"
+                @click="confirmCloseNotification">
+                <i data-lucide="x" aria-hidden="true"></i>
+            </button>
             <h2 id="notification-title" class="h4">System notification</h2>
             <p id="notification-message" class="mb-4">{{ notificationMessage }}</p>
             <form @submit.prevent="addParkingFromNotification">
