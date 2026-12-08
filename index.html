@@ -28,20 +28,27 @@
 
     <div
         v-if="notificationMessage"
-        class="notification-popup alert alert-danger shadow-lg"
-        role="alert"
-        aria-live="assertive">
-        <div class="d-flex align-items-start gap-3">
-            <div class="flex-grow-1">{{ notificationMessage }}</div>
+        class="notification-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="notification-title"
+        aria-describedby="notification-message">
+        <section class="notification-dialog">
+            <h2 id="notification-title" class="h4">System notification</h2>
+            <p id="notification-message" class="mb-4">{{ notificationMessage }}</p>
             <button
                 type="button"
-                class="btn-close btn-close-white"
-                aria-label="Close notification"
+                ref="notificationAcknowledge"
+                class="btn btn-primary"
                 @click="notificationMessage = ''">
+                Acknowledge
             </button>
-        </div>
+        </section>
     </div>
 
+    <div
+        :inert="Boolean(notificationMessage)"
+        :aria-hidden="notificationMessage ? 'true' : null">
     <!-- Navigation bar -->
     <nav class="navbar navbar-dark bg-primary">
         <div class="container">
@@ -356,6 +363,7 @@
 
         </footer>
 
+    </div>
     </div>
 
 </div>

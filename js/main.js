@@ -73,6 +73,14 @@ const app = Vue.createApp({
         }
     },
 
+    watch: {
+        notificationMessage(message) {
+            if (message) {
+                this.$nextTick(() => this.$refs.notificationAcknowledge?.focus());
+            }
+        }
+    },
+
     mounted() {
         this.getAllParkings();
 
