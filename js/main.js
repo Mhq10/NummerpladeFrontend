@@ -22,7 +22,7 @@ const app = Vue.createApp({
             searchEntryTime: '',
             searchExitTime: '',
 
-            AddedNumberPlate: null,
+            AddedNumberPlate: null,            
             manuelLicensePlate: '',
 
             activeParkingsCheck: false,
@@ -32,7 +32,7 @@ const app = Vue.createApp({
     },
 
     computed: {
-        filteredParkings(){
+                filteredParkings(){
             const matches = (value, search) =>
              !search || String(value ?? '').toLowerCase().includes(search.trim().toLowerCase());
 
@@ -83,7 +83,7 @@ const app = Vue.createApp({
     },
 
     methods: {
-        clearFilters() {
+                clearFilters() {
                 this.searchId = '';
                 this.searchLicensePlate = '';
                 this.searchMake = '';
@@ -104,7 +104,7 @@ const app = Vue.createApp({
 
 
         formatParkingDate(value) {
-        
+
             if (!value) return '-';
 
             const date = new Date(value);
@@ -211,7 +211,7 @@ const app = Vue.createApp({
             });
         },
 
-        // updateR() {
+           // updateR() {
         //         const newRecord = {
         //             id: this.AddedId,
         //             title: this.AddedTitle,
