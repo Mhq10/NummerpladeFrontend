@@ -178,7 +178,7 @@ const ParkingList = {
                                     parking.car?.color?.name)">
                                     {{ parking.car?.color?.name}}</td>
                                 <td>
-                                    <div class="fw-semibold">{{ formatParkingDate(parking.entryTime) }}</div>
+                                    <div type="datetime-local" class="fw-semibold">{{ formatParkingDate(parking.entryTime) }}</div>
                                     <small class="text-muted">{{ formatParkingTime(parking.entryTime) }}</small>
                                 </td>
                                 <td>
@@ -397,23 +397,20 @@ const ParkingList = {
                 });
         },
 
+
         addParking() {
             const url = `${this.baseUrl}/api/parking`;
 
             const licensePlateUpperCase = this.manuelLicensePlate.toUpperCase();
 
-            console.log('POST URL:', url);
-            console.log('Request body:', {
-                licensePlate: licensePlateUpperCase
-            });
+            const formData = new FormData();
 
-            axios.post(url, null, {
+            axios.post(url, formData, {
                 headers: {
                     'Authorization': `Bearer ${localStorage.getItem('ParkingToken')}`
                 },
-
                 params: {
-                    licensePlate: this.manuelLicensePlate
+                    licensePlate: licensePlateUpperCase
                 }
             })
             .then(response => {
