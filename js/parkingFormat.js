@@ -1,27 +1,25 @@
 const parkingFormat = {
-    formatParkingDate(value) {
+    formatParkingDate(dateString) {
 
-        if (!value) return '-';
+    if (!dateString) return '';
 
-        const date = new Date(value);
-        if (Number.isNaN(date.getTime())) return '-';
+    const date = new Date(dateString);
 
-        return new Intl.DateTimeFormat('da-DK', {
-            dateStyle: 'medium'
-        }).format(date);
+    return date.toLocaleDateString('da-DK', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+    });
     },
 
-    formatParkingTime(value) {
-        if (!value) return '-';
+    formatParkingTime(dateString) {
+        if (!dateString) return '';
 
-        const date = new Date(value);
-        if (Number.isNaN(date.getTime())) return '-';
+        const date = new Date(dateString);
 
-        return new Intl.DateTimeFormat('da-DK', {
+        return date.toLocaleTimeString('da-DK', {
             hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            hourCycle: 'h23'
-        }).format(date);
+            minute: '2-digit'
+        });
     }
 }
