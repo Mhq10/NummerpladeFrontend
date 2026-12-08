@@ -9,7 +9,8 @@ const app = Vue.createApp({
     data() {
         return {
             Role: localStorage.getItem('ParkingToken') ? (localStorage.getItem('ParkingRole') ?? '') : '',
-            notificationMessage: ''
+            notificationMessage: '',
+            notificationLicensePlate: ''
         }
     },
 
@@ -23,7 +24,16 @@ const app = Vue.createApp({
 
     mounted() {
         connection.on("ReceiveNotification", (message) => {
-            this.notificationMessage = message;
+            const normalizedMessage = typeof message === 'string'
+                ? message.trimStart().toLowerCase()
+                : '';
+
+            if (
+                normalizedMessage.startsWith('scan failed:') ||
+                normalizedMessage.startsWith('error occurred:')
+            ) {
+                this.notificationMessage = message;
+            }
         });
         if (this.Role !== '') this.startConnection();
     },
@@ -47,21 +57,22 @@ const app = Vue.createApp({
 
         addParkingFromNotification() {
             const url = `${this.baseUrl}/api/parking`;
-            const licensePlateUpperCase = this.notificationLicensePlate.toUpperCase();
+            const licensePlate = this.notificationLicensePlate.toUpperCase();
 
-            axios.post(url, null, {
+            const formData = new FormData();
+
+            axios.post(url, formData, {
                 headers: {
                     'Authorization': `Bearer ${localStorage.getItem('ParkingToken')}`
                 },
                 params: {
-                    licensePlate: licensePlateUpperCase
+                    licensePlate: licensePlate
                 }
             })
             .then(response => {
                 console.log('Parking added from notification:', response.data);
                 this.notificationLicensePlate = '';
                 this.notificationMessage = '';
-                this.getAllParkings();
             })
             .catch(error => {
                 console.error('Request failed while adding parking from notification:', error);
