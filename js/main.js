@@ -8,11 +8,23 @@ const connection = new signalR.HubConnectionBuilder()
 const app = Vue.createApp({
     data() {
         return {
-            Role: localStorage.getItem('ParkingToken') ? (localStorage.getItem('ParkingRole') ?? '') : ''
+            Role: localStorage.getItem('ParkingToken') ? (localStorage.getItem('ParkingRole') ?? '') : '',
+            notificationMessage: ''
+        }
+    },
+
+    watch: {
+        notificationMessage(message) {
+            if (message) {
+                this.$nextTick(() => this.$refs.notificationAcknowledge?.focus());
+            }
         }
     },
 
     mounted() {
+        connection.on("ReceiveNotification", (message) => {
+            this.notificationMessage = message;
+        });
         if (this.Role !== '') this.startConnection();
     },
 
