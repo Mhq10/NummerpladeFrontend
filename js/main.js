@@ -33,6 +33,12 @@ const app = Vue.createApp({
     },
 
     methods: {
+        handleLogin(role) {
+            this.Role = role;
+            localStorage.setItem('ParkingRole', role);
+            this.startConnection();
+            },
+            
         startConnection() {
             if (connection.state === signalR.HubConnectionState.Disconnected) {
                 connection.start().catch(console.error);
