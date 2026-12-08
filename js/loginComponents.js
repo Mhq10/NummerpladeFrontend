@@ -55,9 +55,11 @@ app.component('login-component', {
     },
     methods: {
         login() {
-            axios.post(`${this.baseUrl}/api/auth/login`, {
-                username: this.username,
-                password: this.password
+            axios.post(`${this.baseUrl}/api/auth/login`, null, {
+                params: {
+                    username : this.username,
+                    password : this.password 
+                }
             })
             .then(response => {
                 localStorage.setItem('ParkingToken', response.data.token);
@@ -66,7 +68,7 @@ app.component('login-component', {
             .catch(error => {
                 console.error('Login failed:', error);
             });
-            
+            console.log();
         }
     }
 })
