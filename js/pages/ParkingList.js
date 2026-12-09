@@ -142,7 +142,7 @@ const ParkingList = {
 
 
                 <!-- Parkings table -->
-                <div v-if="sortedParkings.length > 0" class="table-responsive">
+                <div id="parkingList" v-if="sortedParkings.length > 0" class="table-responsive">
 
                     <table class="table table-striped table-hover" id="recordsTable">
 
