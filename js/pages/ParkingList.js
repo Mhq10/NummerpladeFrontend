@@ -348,7 +348,7 @@ const ParkingList = {
 
             activeParkingsCheck: false,
             now: Date.now(),
-            timerInterval: null
+            timerInterval: null,
 
             selectedEntryPicture: null
         }
