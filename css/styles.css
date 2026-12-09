@@ -231,3 +231,29 @@ hr {
         color: var(--accent-orange) !important;
         text-decoration: underline;
     }
+
+.parking-badge {
+        display: inline-block;
+        padding: 0.3rem 0.6rem;
+        border-radius: 0.4rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .status-normal {
+        color: #9be7b0;
+        background-color: rgba(40, 167, 69, 0.18);
+        border: 1px solid rgba(40, 167, 69, 0.4);
+    }
+
+    .status-warning {
+        color: #ffe082;
+        background-color: rgba(255, 193, 7, 0.22);
+        border: 1px solid #ffc107;
+    }
+
+    .status-overdue {
+        color: #ffb3b8;
+        background-color: rgba(220, 53, 69, 0.3);
+        border: 1px solid #ff4d5e;
+    }

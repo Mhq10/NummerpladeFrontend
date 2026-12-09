@@ -205,7 +205,27 @@ const ParkingList = {
                                         <div class="fw-semibold">{{ formatParkingDate(parking.exitTime) }}</div>
                                         <small class="text-muted">{{ formatParkingTime(parking.exitTime) }}</small>
                                     </template>
-                                    <span v-else>Still parked</span>
+                                    
+
+                                    <template v-else-if="getParkingTimer(parking)">
+                                            <div v-if="getParkingTimer(parking).state === 'overdue'"
+                                            class="parking-badge status-overdue">
+                                            <div>OVERDUE +{{ getParkingTimer(parking).overdueText }}</div>
+                                            <small>Expired at: {{ getParkingTimer(parking).expiresText }}</small>
+                                            </div>
+
+                                            <div v-else-if="getParkingTimer(parking).state === 'warning'"
+                                                class="parking-badge status-warning">
+                                                Expires: {{ getParkingTimer(parking).expiresText }}
+                                                <small>Left: {{ getParkingTimer(parking).remainingText }}</small>
+                                            </div>
+
+                                            <div v-else class="parking-badge status-normal">
+                                                Expires: {{ getParkingTimer(parking).expiresText }}
+                                            </div>
+                                        </template>
+
+                                        <span v-else>Still parked</span>
                                 </td>
                             </tr>
 
@@ -327,6 +347,8 @@ const ParkingList = {
             manuelLicensePlate: '',
 
             activeParkingsCheck: false,
+            now: Date.now(),
+            timerInterval: null
 
             selectedEntryPicture: null
         }
@@ -377,6 +399,10 @@ const ParkingList = {
         lucide.createIcons();
         this.getAllParkings();
 
+        this.timerInterval = setInterval(() => {
+            this.now = Date.now();
+        }, 1000);
+
         // The handler must be a named reference so unmounted() can remove it again
         this.onNotification = (message) => {
             console.log(message);
@@ -386,6 +412,7 @@ const ParkingList = {
     },
 
     unmounted() {
+        clearInterval(this.timerInterval);
         connection.off("ReceiveNotification", this.onNotification);
     },
 
@@ -476,10 +503,66 @@ const ParkingList = {
             this.activeParkingsCheck = false;
         },
 
+        
+
         filterByCell(field, value) {
             if (!value) return;
             this.clearFilters();
             this[field] = value;
+        },
+
+        parseEntryDate(value) {
+                if (!value) return null;
+                const utcString = /Z|[+-]\d{2}:\d{2}$/.test(value) ? value : `${value}Z`;
+                const date = new Date(utcString);
+                return Number.isNaN(date.getTime()) ? null : date;
+        },
+
+        formatDuration(totalSeconds) {
+                const sec = Math.max(0, Math.floor(totalSeconds));
+                const hours = String(Math.floor(sec / 3600)).padStart(2, '0');
+                const minutes = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+                const seconds = String(sec % 60).padStart(2, '0');
+                return `${hours}:${minutes}:${seconds}`;
+        },
+
+        getParkingTimer(parking) {
+                if (parking.exitTime) return null;
+
+                const entryDate = this.parseEntryDate(parking.entryTime);
+                if (!entryDate) return null;
+
+                const rawEntry = new Date(parking.entryTime);
+                const expiresAt = new Date(rawEntry.getTime() + 2 * 60 * 60 * 1000);
+                const expiresText = expiresAt.toLocaleTimeString('da-DK', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                const elapsedSeconds = Math.max(0, Math.floor((this.now - entryDate.getTime()) / 1000));
+                const limitSeconds = 2 * 60 * 60;
+                const warningSeconds = 90 * 60;
+
+                if (elapsedSeconds >= limitSeconds) {
+                    return {
+                        state: 'overdue',
+                        expiresText: expiresText,
+                        overdueText: this.formatDuration(elapsedSeconds - limitSeconds)
+                    };
+                }
+
+
+                if (elapsedSeconds >= warningSeconds) {
+                    return {
+                        state: 'warning',
+                        parkedText: this.formatDuration(elapsedSeconds),
+                        remainingText: this.formatDuration(limitSeconds - elapsedSeconds)
+                    };
+                }
+
+                return {
+                    state: 'normal',
+                    expiresText: expiresText
+                };
         },
 
         getAllParkings() {
