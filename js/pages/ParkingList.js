@@ -154,6 +154,7 @@ const ParkingList = {
                                 <th>Make</th>
                                 <th>Model</th>
                                 <th>Color</th>
+                                <th>Entry Picture</th>
                                 <th>Entry Time</th>
                                 <th>Exit Time</th>
                             </tr>
@@ -178,6 +179,24 @@ const ParkingList = {
                                     parking.car?.color?.name)">
                                     {{ parking.car?.color?.name}}</td>
                                 <td>
+                                    <template v-if="entryPicturesFor(parking).length">
+                                        <button
+                                            v-for="(picture, index) in entryPicturesFor(parking)"
+                                            :key="parking.id + '-entry-picture-' + index"
+                                            type="button"
+                                            class="entry-picture-button"
+                                            :aria-label="'Open ' + picture.alt"
+                                            @click="openEntryPicture(picture)">
+                                            <img
+                                                :src="picture.src"
+                                                :alt="picture.alt"
+                                                class="entry-picture-thumbnail">
+                                        </button>
+                                    </template>
+                                    <span v-else class="text-muted">-</span>
+                                </td>
+                                <td>
+                                    <div type="datetime-local" class="fw-semibold">{{ formatParkingDate(parking.entryTime) }}</div>
                                     <div class="fw-semibold">{{ formatParkingDate(parking.entryTime) }}</div>
                                     <small class="text-muted">{{ formatParkingTime(parking.entryTime) }}</small>
                                 </td>
@@ -288,6 +307,26 @@ const ParkingList = {
 
         </div>
 
+        <div
+            v-if="selectedEntryPicture"
+            class="entry-picture-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Entry picture preview"
+            @click.self="closeEntryPicture">
+            <button
+                type="button"
+                class="entry-picture-close"
+                aria-label="Close picture preview"
+                @click="closeEntryPicture">
+                <span aria-hidden="true">&times;</span>
+            </button>
+            <img
+                :src="selectedEntryPicture.src"
+                :alt="selectedEntryPicture.alt"
+                class="entry-picture-expanded">
+        </div>
+
     </div>
     `,
 
@@ -310,6 +349,8 @@ const ParkingList = {
             activeParkingsCheck: false,
             now: Date.now(),
             timerInterval: null
+
+            selectedEntryPicture: null
         }
     },
 
@@ -377,6 +418,77 @@ const ParkingList = {
 
     methods: {
         ...parkingFormat,
+
+        entryPicturesFor(parking) {
+            const pictures = parking.entryPictures ?? parking.EntryPictures;
+            const pictureList = Array.isArray(pictures)
+                ? pictures
+                : pictures
+                    ? [pictures]
+                    : [];
+
+            if (pictureList.length) {
+                return pictureList
+                    .map((picture, index) => {
+                        const src = this.entryPictureSource(picture, parking);
+                        return src ? { src, alt: `Entry picture ${index + 1}` } : null;
+                    })
+                    .filter(Boolean);
+            }
+
+            const image = parking.entryImage ?? parking.EntryImage;
+            const src = this.entryPictureSource(
+                image,
+                parking,
+                parking.entryImageContentType ?? parking.EntryImageContentType
+            );
+
+            return src ? [{ src, alt: 'Entry picture' }] : [];
+        },
+
+        entryPictureSource(picture, parking, contentType) {
+            if (typeof picture === 'string') {
+                if (!picture) return '';
+                if (/^(data:|https?:\/\/)/i.test(picture)) return picture;
+                if (/^\/.*\.(jpe?g|png|gif|webp)(\?.*)?$/i.test(picture)
+                    || /\.(jpe?g|png|gif|webp)(\?.*)?$/i.test(picture)) {
+                    return new URL(picture, this.baseUrl).href;
+                }
+
+                const imageContentType = contentType
+                    ?? parking.entryImageContentType
+                    ?? parking.EntryImageContentType
+                    ?? 'image/jpeg';
+                return `data:${imageContentType};base64,${picture}`;
+            }
+
+            if (!picture || typeof picture !== 'object') return '';
+
+            const source = picture.url ?? picture.Url
+                ?? picture.imageUrl ?? picture.ImageUrl
+                ?? picture.path ?? picture.Path;
+            if (typeof source === 'string') {
+                return this.entryPictureSource(source, parking, contentType);
+            }
+
+            const data = picture.data ?? picture.Data
+                ?? picture.imageData ?? picture.ImageData
+                ?? picture.base64 ?? picture.Base64;
+            if (typeof data !== 'string') return '';
+
+            const imageContentType = picture.contentType
+                ?? picture.ContentType
+                ?? contentType;
+            return this.entryPictureSource(data, parking, imageContentType);
+        },
+
+        openEntryPicture(picture) {
+            this.selectedEntryPicture = picture;
+        },
+
+        closeEntryPicture() {
+            this.selectedEntryPicture = null;
+        },
 
         clearFilters() {
             this.searchId = '';

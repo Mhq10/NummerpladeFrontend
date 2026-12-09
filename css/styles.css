@@ -128,6 +128,67 @@ body {
     overflow-wrap: anywhere;
 }
 
+.entry-picture-button {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    cursor: zoom-in;
+}
+
+.entry-picture-thumbnail {
+    width: 4rem;
+    height: 3rem;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 0.35rem;
+}
+
+.entry-picture-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2100;
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+    background: rgba(0, 0, 0, 0.9);
+}
+
+.entry-picture-expanded {
+    max-width: 70vw;
+    max-height: 70vh;
+    object-fit: contain;
+    border-radius: 0.5rem;
+}
+
+.entry-picture-close {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1;
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    place-items: center;
+    color: #ff334f;
+    background: transparent;
+    border: 0;
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    text-shadow: 0 1px 5px #000;
+    cursor: pointer;
+}
+
+.entry-picture-close:hover,
+.entry-picture-close:focus-visible {
+    color: #ff7889;
+}
+
+.entry-picture-close:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
 .notification-close {
     position: absolute;
     top: 0.75rem;
