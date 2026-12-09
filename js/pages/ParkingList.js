@@ -186,23 +186,23 @@ const ParkingList = {
                                         <div class="fw-semibold">{{ formatParkingDate(parking.exitTime) }}</div>
                                         <small class="text-muted">{{ formatParkingTime(parking.exitTime) }}</small>
                                     </template>
-                                    <span v-else>Still parked</span>
+                                    
 
                                     <template v-else-if="getParkingTimer(parking)">
                                             <div v-if="getParkingTimer(parking).state === 'overdue'"
                                             class="parking-badge status-overdue">
-                                                <div>OVERDUE +{{ getParkingTimer(parking).overdueText }}</div>
-                                                <small>Parked: {{ getParkingTimer(parking).parkedText }}</small>
+                                            <div>OVERDUE +{{ getParkingTimer(parking).overdueText }}</div>
+                                            <small>Expired at: {{ getParkingTimer(parking).expiresText }}</small>
                                             </div>
 
                                             <div v-else-if="getParkingTimer(parking).state === 'warning'"
-                                            class="parking-badge status-warning">
-                                                <div>Parked: {{ getParkingTimer(parking).parkedText }}</div>
+                                                class="parking-badge status-warning">
+                                                Expires: {{ getParkingTimer(parking).expiresText }}
                                                 <small>Left: {{ getParkingTimer(parking).remainingText }}</small>
                                             </div>
 
                                             <div v-else class="parking-badge status-normal">
-                                                Parked: {{ getParkingTimer(parking).parkedText }}
+                                                Expires: {{ getParkingTimer(parking).expiresText }}
                                             </div>
                                         </template>
 
@@ -420,6 +420,12 @@ const ParkingList = {
                 const entryDate = this.parseEntryDate(parking.entryTime);
                 if (!entryDate) return null;
 
+                const rawEntry = new Date(parking.entryTime);
+                const expiresAt = new Date(rawEntry.getTime() + 2 * 60 * 60 * 1000);
+                const expiresText = expiresAt.toLocaleTimeString('da-DK', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
                 const elapsedSeconds = Math.max(0, Math.floor((this.now - entryDate.getTime()) / 1000));
                 const limitSeconds = 2 * 60 * 60;
                 const warningSeconds = 90 * 60;
@@ -427,10 +433,11 @@ const ParkingList = {
                 if (elapsedSeconds >= limitSeconds) {
                     return {
                         state: 'overdue',
-                        parkedText: this.formatDuration(elapsedSeconds),
+                        expiresText: expiresText,
                         overdueText: this.formatDuration(elapsedSeconds - limitSeconds)
                     };
                 }
+
 
                 if (elapsedSeconds >= warningSeconds) {
                     return {
@@ -442,7 +449,7 @@ const ParkingList = {
 
                 return {
                     state: 'normal',
-                    parkedText: this.formatDuration(elapsedSeconds)
+                    expiresText: expiresText
                 };
         },
 
