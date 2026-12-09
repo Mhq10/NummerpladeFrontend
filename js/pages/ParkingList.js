@@ -197,6 +197,7 @@ const ParkingList = {
                                 </td>
                                 <td>
                                     <div type="datetime-local" class="fw-semibold">{{ formatParkingDate(parking.entryTime) }}</div>
+                                    <div class="fw-semibold">{{ formatParkingDate(parking.entryTime) }}</div>
                                     <small class="text-muted">{{ formatParkingTime(parking.entryTime) }}</small>
                                 </td>
                                 <td>

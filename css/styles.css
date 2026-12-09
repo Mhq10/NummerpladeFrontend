@@ -117,6 +117,7 @@ body {
 }
 
 .notification-dialog {
+    position: relative;
     width: min(100%, 42rem);
     padding: clamp(1.5rem, 5vw, 3rem);
     color: var(--text-primary);
@@ -187,6 +188,21 @@ body {
 .entry-picture-close:focus-visible {
     outline: 3px solid #fff;
     outline-offset: 3px;
+.notification-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    padding: 0.25rem;
+    color: #dc3545;
+    background: transparent;
+    border: 0;
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.notification-close:hover,
+.notification-close:focus-visible {
+    color: #ff6b78;
 }
 
 hr {
