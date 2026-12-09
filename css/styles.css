@@ -188,6 +188,7 @@ body {
 .entry-picture-close:focus-visible {
     outline: 3px solid #fff;
     outline-offset: 3px;
+}
 .notification-close {
     position: absolute;
     top: 0.75rem;
