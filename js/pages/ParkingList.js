@@ -208,8 +208,9 @@ const ParkingList = {
                                     <span v-else class="text-muted">-</span>
                                 </td>
                                 <td>
-                                    <div class="fw-semibold">{{ formatParkingDate(parking.entryTime) }}</div>
-                                    <small type="datetime-local" class="text-muted">{{ formatParkingTime(parking.entryTime) }}</small>
+                                    <div class="fw-semibold">{{ formatParkingTime(parking.entryTime) }}</div>
+                                    <small type="datetime-local" class="text-muted">{{ formatParkingDate(parking.entryTime) }}</small>
+                                    
                                 </td>
                                 <td>
                                     <template v-if="parking.exitTime">
