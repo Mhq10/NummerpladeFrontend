@@ -142,7 +142,7 @@ const ParkingList = {
 
 
                 <!-- Parkings table -->
-                <div v-if="sortedParkings.length > 0" class="table-responsive">
+                <div id="parkingList" v-if="sortedParkings.length > 0" class="table-responsive">
 
                     <table class="table table-striped table-hover" id="recordsTable">
 
@@ -166,16 +166,28 @@ const ParkingList = {
                             <tr v-for="parking in sortedParkings" :key="parking.id">
 
                                 <td>{{ parking.id }}</td>
-                                <td class="clickable-cell" @click="filterByCell('searchLicensePlate',
+
+                                <td id="click-licenseplate" class="clickable-cell" @click="filterByCell('searchLicensePlate',
                                 parking.car?.licensePlate)">
-                                {{ parking.car?.licensePlate}}</td>
-                                <td class="clickable-cell" @click="filterByCell('searchMake',
+                                {{ parking.car?.licensePlate}}
+                                <button
+                                    type="button"
+                                    class="info-button"
+                                    title="Show car information"
+                                    aria-label="Show car information"
+                                    @click.stop="openCarInfo(parking.car)">
+
+                                    <i data-lucide="info" aria-hidden="true"></i>
+                                </button>
+                                </td>
+
+                                <td id="click-make" class="clickable-cell" @click="filterByCell('searchMake',
                                     parking.car?.variant?.model?.make?.name)">
                                     {{ parking.car?.variant?.model?.make?.name }}</td>
-                                <td class="clickable-cell" @click="filterByCell('searchModel',
+                                <td id="click-model" class="clickable-cell" @click="filterByCell('searchModel',
                                     parking.car?.variant?.model?.name)">
                                     {{ parking.car?.variant?.model?.name}}</td>
-                                <td class="clickable-cell" @click="filterByCell('searchColor',
+                                <td id="click-color" class="clickable-cell" @click="filterByCell('searchColor',
                                     parking.car?.color?.name)">
                                     {{ parking.car?.color?.name}}</td>
                                 <td>
@@ -205,7 +217,27 @@ const ParkingList = {
                                         <div class="fw-semibold">{{ formatParkingDate(parking.exitTime) }}</div>
                                         <small class="text-muted">{{ formatParkingTime(parking.exitTime) }}</small>
                                     </template>
-                                    <span v-else>Still parked</span>
+                                    
+
+                                    <template v-else-if="getParkingTimer(parking)">
+                                            <div v-if="getParkingTimer(parking).state === 'overdue'"
+                                            class="parking-badge status-overdue">
+                                            <div>OVERDUE +{{ getParkingTimer(parking).overdueText }}</div>
+                                            <small>Expired at: {{ getParkingTimer(parking).expiresText }}</small>
+                                            </div>
+
+                                            <div v-else-if="getParkingTimer(parking).state === 'warning'"
+                                                class="parking-badge status-warning">
+                                                Expires: {{ getParkingTimer(parking).expiresText }}
+                                                <small>Left: {{ getParkingTimer(parking).remainingText }}</small>
+                                            </div>
+
+                                            <div v-else class="parking-badge status-normal">
+                                                Expires: {{ getParkingTimer(parking).expiresText }}
+                                            </div>
+                                        </template>
+
+                                        <span v-else>Still parked</span>
                                 </td>
                             </tr>
 
@@ -307,6 +339,37 @@ const ParkingList = {
                 class="entry-picture-expanded">
         </div>
 
+        <!-- Car information modal -->
+        <div
+            v-if="selectedCar"
+            class="car-info-overlay"
+            @click.self="closeCarInfo">
+
+            <div class="car-info-modal" role="dialog" aria-modal="true">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0">Car Information</h2>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        aria-label="Close"
+                        @click="closeCarInfo">
+                    </button>
+                </div>
+
+                <hr>
+
+                <p><strong>License Plate:</strong> {{ selectedCar.licensePlate }}</p>
+                <p><strong>Make:</strong> {{ selectedCar.variant?.model?.make?.name }}</p>
+                <p><strong>Model:</strong> {{ selectedCar.variant?.model?.name }}</p>
+                <p><strong>Variant:</strong> {{ selectedCar.variant?.name }}</p>
+                <p><strong>Color:</strong> {{ selectedCar.color?.name }}</p>
+                <p><strong>Chassis Type:</strong> {{ selectedCar.chassisType?.name }}</p>
+
+            </div>
+        </div>
+
     </div>
     `,
 
@@ -327,8 +390,11 @@ const ParkingList = {
             manuelLicensePlate: '',
 
             activeParkingsCheck: false,
+            now: Date.now(),
+            timerInterval: null,
 
-            selectedEntryPicture: null
+            selectedEntryPicture: null,
+            selectedCar: null
         }
     },
 
@@ -373,9 +439,20 @@ const ParkingList = {
         }
     },
 
+        updated() {
+        this.initTooltips();
+        this.$nextTick(() => {
+            lucide.createIcons();
+        });
+    },
+
     mounted() {
-        lucide.createIcons();
         this.getAllParkings();
+        this.initTooltips();
+
+        this.timerInterval = setInterval(() => {
+            this.now = Date.now();
+        }, 1000);
 
         // The handler must be a named reference so unmounted() can remove it again
         this.onNotification = (message) => {
@@ -386,6 +463,7 @@ const ParkingList = {
     },
 
     unmounted() {
+        clearInterval(this.timerInterval);
         connection.off("ReceiveNotification", this.onNotification);
     },
 
@@ -482,6 +560,60 @@ const ParkingList = {
             this[field] = value;
         },
 
+        parseEntryDate(value) {
+                if (!value) return null;
+                const timestamp = /(?:Z|[+-]\d{2}:\d{2})$/i.test(value) ? value: `${value}Z`;
+                const date = new Date(timestamp);
+                return Number.isNaN(date.getTime()) ? null : date;
+        },
+
+        formatDuration(totalSeconds) {
+                const sec = Math.max(0, Math.floor(totalSeconds));
+                const hours = String(Math.floor(sec / 3600)).padStart(2, '0');
+                const minutes = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+                const seconds = String(sec % 60).padStart(2, '0');
+                return `${hours}:${minutes}:${seconds}`;
+        },
+
+        getParkingTimer(parking) {
+                if (parking.exitTime) return null;
+
+                const entryDate = this.parseEntryDate(parking.entryTime);
+                if (!entryDate) return null;
+
+                const expiresAt = new Date(entryDate.getTime() + 2 * 60 * 60 * 1000);
+
+                const expiresText = expiresAt.toLocaleTimeString('da-DK', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                const elapsedSeconds = Math.max(0, Math.floor((this.now - entryDate.getTime()) / 1000));
+                const limitSeconds = 2 * 60 * 60;
+                const warningSeconds = 90 * 60;
+
+                if (elapsedSeconds >= limitSeconds) {
+                    return {
+                        state: 'overdue',
+                        expiresText: expiresText,
+                        overdueText: this.formatDuration(elapsedSeconds - limitSeconds)
+                    };
+                }
+
+
+                if (elapsedSeconds >= warningSeconds) {
+                    return {
+                        state: 'warning',
+                        parkedText: this.formatDuration(elapsedSeconds),
+                        remainingText: this.formatDuration(limitSeconds - elapsedSeconds)
+                    };
+                }
+
+                return {
+                    state: 'normal',
+                    expiresText: expiresText
+                };
+        },
+
         getAllParkings() {
             axios.get(`${this.baseUrl}/api/parking`,{
                 headers: {
@@ -558,6 +690,25 @@ const ParkingList = {
             .catch(error => {
                 console.error('Request failed:', error);
             });
-        }
+        },
+
+        initTooltips() {
+            this.$nextTick(() => {
+            this.$el.querySelectorAll('[data-bs-toggle="tooltip"]')
+                .forEach(element => {
+                    bootstrap.Tooltip.getOrCreateInstance(element, {
+                        container: 'body'
+                    });
+                });
+            });
+        },
+
+        openCarInfo(car) {
+            this.selectedCar = car;
+        },
+
+        closeCarInfo() {
+            this.selectedCar = null;
+        },
     }
 }
