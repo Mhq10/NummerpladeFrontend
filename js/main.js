@@ -39,8 +39,10 @@ const app = Vue.createApp({
     },
 
     updated() {
-        lucide.createIcons();
-    },
+        this.$nextTick(() => {
+            lucide.createIcons();
+            });
+        },
 
     methods: {
         handleLogin(role) {
