@@ -124,10 +124,6 @@ const ParkingList = {
                         View all available parkings.
                     </p>
 
-                    <div>
-                        <input type="checkbox" id="activeParkings" v-model="activeParkingsCheck" />
-                        <label>Only Active Parkings</label>
-                    </div>
                     <div class="d-flex gap-2">
 
                         <button
@@ -402,7 +398,7 @@ const ParkingList = {
 
             manuelLicensePlate: '',
 
-            activeParkingsCheck: false,
+            activeParkingsCheck: true,
             now: Date.now(),
             timerInterval: null,
 
@@ -566,7 +562,7 @@ const ParkingList = {
             this.searchChassisType = '';
             this.searchEntryTime = '';
             this.searchExitTime = '';
-            this.activeParkingsCheck = false;
+            this.activeParkingsCheck = true;
         },
 
         filterByCell(field, value) {
