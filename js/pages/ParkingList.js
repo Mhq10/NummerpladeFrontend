@@ -227,10 +227,11 @@ const ParkingList = {
                                     <template v-else-if="getParkingTimer(parking)">
                                             <div v-if="getParkingTimer(parking).state === 'overdue'"
                                             class="parking-badge status-overdue">
-                                            <div>OVERDUE {{ getParkingTimer(parking).expiresDate }}</div>
+                                            
 
 
-                                            <small>Expired at: {{ getParkingTimer(parking).expiresText }}</small>
+                                            <div>Expired at: {{ getParkingTimer(parking).expiresText }}</div>
+                                            <small>OVERDUE {{ getParkingTimer(parking).expiresDate }}</small>
 
 
                                             </div>
