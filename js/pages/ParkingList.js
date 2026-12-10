@@ -129,6 +129,14 @@ const ParkingList = {
                         <label>Only Active Parkings</label>
                     </div>
                     <div class="d-flex gap-2">
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-danger"
+                            @click="searchExitTime = 'overdue'">
+                            Overdue
+                        </button>
+
                         <button
                             type="button"
                             class="btn btn-outline-secondary"
@@ -137,6 +145,7 @@ const ParkingList = {
                             <i data-lucide="x" aria-hidden="true"></i>
                             Clear Filters
                         </button>
+
                     </div>
                 </div>
 
@@ -222,8 +231,12 @@ const ParkingList = {
                                     <template v-else-if="getParkingTimer(parking)">
                                             <div v-if="getParkingTimer(parking).state === 'overdue'"
                                             class="parking-badge status-overdue">
-                                            <div>OVERDUE +{{ getParkingTimer(parking).overdueText }}</div>
+                                            <div>OVERDUE {{ getParkingTimer(parking).expiresDate }}</div>
+
+
                                             <small>Expired at: {{ getParkingTimer(parking).expiresText }}</small>
+
+
                                             </div>
 
                                             <div v-else-if="getParkingTimer(parking).state === 'warning'"
@@ -422,7 +435,9 @@ const ParkingList = {
                    matches(parking.car?.color?.name, this.searchColor) &&
                    matches(parking.car?.chassisType?.name, this.searchChassisType) &&
                    matches(entryText, this.searchEntryTime) &&
-                   matches(exitText, this.searchExitTime);
+                   (this.searchExitTime.trim().toLowerCase() === 'overdue'
+                   ? this.getParkingTimer(parking)?.state === 'overdue'
+                   : matches(exitText, this.searchExitTime));
             });
         },
 
@@ -593,7 +608,8 @@ const ParkingList = {
 
                 if (elapsedSeconds >= limitSeconds) {
                     return {
-                        state: 'overdue',
+                        state: 'overdue', 
+                        expiresDate: this.formatParkingDate(expiresAt.toISOString()),
                         expiresText: expiresText,
                         overdueText: this.formatDuration(elapsedSeconds - limitSeconds)
                     };
@@ -629,7 +645,10 @@ const ParkingList = {
                     Color: this.searchColor,
                     ChassisType: this.searchChassisType,
                     EntryTime: this.searchEntryTime,
-                    ExitTime: this.searchExitTime
+                    ExitTime: this.searchExitTime.trim().toLowerCase() === 'overdue'
+                    ? ''
+                    : this.searchExitTime
+
 
                 }
             })
