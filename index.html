@@ -85,8 +85,8 @@
 
             <div class="d-flex align-items-center gap-3">
 
-                <router-link v-if="Role !== ''" class="nav-link text-white" to="/">Parkings</router-link>
-                <router-link v-if="Role !== ''" class="nav-link text-white" to="/log">Log</router-link>
+                <router-link id="navlanding" v-if="Role !== ''" class="nav-link text-white" to="/">Parkings</router-link>
+                <router-link id="navlog" v-if="Role !== ''" class="nav-link text-white" to="/log">Log</router-link>
 
                 <span v-if="Role !== ''" class="text-white">
                     {{ Role }}
