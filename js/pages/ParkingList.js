@@ -512,8 +512,8 @@ const ParkingList = {
 
         parseEntryDate(value) {
                 if (!value) return null;
-                const utcString = /Z|[+-]\d{2}:\d{2}$/.test(value) ? value : `${value}Z`;
-                const date = new Date(utcString);
+                const timestamp = /(?:Z|[+-]\d{2}:\d{2})$/i.test(value) ? value: `${value}Z`;
+                const date = new Date(timestamp);
                 return Number.isNaN(date.getTime()) ? null : date;
         },
 
@@ -531,8 +531,8 @@ const ParkingList = {
                 const entryDate = this.parseEntryDate(parking.entryTime);
                 if (!entryDate) return null;
 
-                const rawEntry = new Date(parking.entryTime);
-                const expiresAt = new Date(rawEntry.getTime() + 2 * 60 * 60 * 1000);
+                const expiresAt = new Date(entryDate.getTime() + 2 * 60 * 60 * 1000);
+
                 const expiresText = expiresAt.toLocaleTimeString('da-DK', {
                     hour: '2-digit',
                     minute: '2-digit'
