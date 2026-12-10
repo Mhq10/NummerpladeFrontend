@@ -166,16 +166,16 @@ const ParkingList = {
                             <tr v-for="parking in sortedParkings" :key="parking.id">
 
                                 <td>{{ parking.id }}</td>
-                                <td class="clickable-cell" @click="filterByCell('searchLicensePlate',
+                                <td id="click-licenseplate" class="clickable-cell" @click="filterByCell('searchLicensePlate',
                                 parking.car?.licensePlate)">
                                 {{ parking.car?.licensePlate}}</td>
-                                <td class="clickable-cell" @click="filterByCell('searchMake',
+                                <td id="click-make" class="clickable-cell" @click="filterByCell('searchMake',
                                     parking.car?.variant?.model?.make?.name)">
                                     {{ parking.car?.variant?.model?.make?.name }}</td>
-                                <td class="clickable-cell" @click="filterByCell('searchModel',
+                                <td id="click-model" class="clickable-cell" @click="filterByCell('searchModel',
                                     parking.car?.variant?.model?.name)">
                                     {{ parking.car?.variant?.model?.name}}</td>
-                                <td class="clickable-cell" @click="filterByCell('searchColor',
+                                <td id="click-color" class="clickable-cell" @click="filterByCell('searchColor',
                                     parking.car?.color?.name)">
                                     {{ parking.car?.color?.name}}</td>
                                 <td>
