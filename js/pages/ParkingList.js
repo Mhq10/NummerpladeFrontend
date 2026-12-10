@@ -166,9 +166,21 @@ const ParkingList = {
                             <tr v-for="parking in sortedParkings" :key="parking.id">
 
                                 <td>{{ parking.id }}</td>
+
                                 <td id="click-licenseplate" class="clickable-cell" @click="filterByCell('searchLicensePlate',
                                 parking.car?.licensePlate)">
-                                {{ parking.car?.licensePlate}}</td>
+                                {{ parking.car?.licensePlate}}
+                                <button
+                                    type="button"
+                                    class="info-button"
+                                    title="Show car information"
+                                    aria-label="Show car information"
+                                    @click.stop="openCarInfo(parking.car)">
+
+                                    <i data-lucide="info" aria-hidden="true"></i>
+                                </button>
+                                </td>
+
                                 <td id="click-make" class="clickable-cell" @click="filterByCell('searchMake',
                                     parking.car?.variant?.model?.make?.name)">
                                     {{ parking.car?.variant?.model?.make?.name }}</td>
@@ -326,6 +338,37 @@ const ParkingList = {
                 class="entry-picture-expanded">
         </div>
 
+        <!-- Car information modal -->
+        <div
+            v-if="selectedCar"
+            class="car-info-overlay"
+            @click.self="closeCarInfo">
+
+            <div class="car-info-modal" role="dialog" aria-modal="true">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0">Car Information</h2>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        aria-label="Close"
+                        @click="closeCarInfo">
+                    </button>
+                </div>
+
+                <hr>
+
+                <p><strong>License Plate:</strong> {{ selectedCar.licensePlate }}</p>
+                <p><strong>Make:</strong> {{ selectedCar.variant?.model?.make?.name }}</p>
+                <p><strong>Model:</strong> {{ selectedCar.variant?.model?.name }}</p>
+                <p><strong>Variant:</strong> {{ selectedCar.variant?.name }}</p>
+                <p><strong>Color:</strong> {{ selectedCar.color?.name }}</p>
+                <p><strong>Chassis Type:</strong> {{ selectedCar.chassisType?.name }}</p>
+
+            </div>
+        </div>
+
     </div>
     `,
 
@@ -349,7 +392,8 @@ const ParkingList = {
             now: Date.now(),
             timerInterval: null,
 
-            selectedEntryPicture: null
+            selectedEntryPicture: null,
+            selectedCar: null
         }
     },
 
@@ -394,9 +438,16 @@ const ParkingList = {
         }
     },
 
+        updated() {
+        this.initTooltips();
+        this.$nextTick(() => {
+            lucide.createIcons();
+        });
+    },
+
     mounted() {
-        lucide.createIcons();
         this.getAllParkings();
+        this.initTooltips();
 
         this.timerInterval = setInterval(() => {
             this.now = Date.now();
@@ -501,8 +552,6 @@ const ParkingList = {
             this.searchExitTime = '';
             this.activeParkingsCheck = false;
         },
-
-        
 
         filterByCell(field, value) {
             if (!value) return;
@@ -640,6 +689,25 @@ const ParkingList = {
             .catch(error => {
                 console.error('Request failed:', error);
             });
-        }
+        },
+
+        initTooltips() {
+            this.$nextTick(() => {
+            this.$el.querySelectorAll('[data-bs-toggle="tooltip"]')
+                .forEach(element => {
+                    bootstrap.Tooltip.getOrCreateInstance(element, {
+                        container: 'body'
+                    });
+                });
+            });
+        },
+
+        openCarInfo(car) {
+            this.selectedCar = car;
+        },
+
+        closeCarInfo() {
+            this.selectedCar = null;
+        },
     }
 }
