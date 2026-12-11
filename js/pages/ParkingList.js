@@ -231,7 +231,7 @@ const ParkingList = {
 
 
                                             <div>Expired at: {{ getParkingTimer(parking).expiresText }}</div>
-                                            <small>OVERDUE {{ getParkingTimer(parking).expiresDate }}</small>
+                                            <small>OVERDUE</small>
 
 
                                             </div>
