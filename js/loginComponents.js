@@ -4,7 +4,7 @@ app.component('login-component', {
 
     template:
     `
-    <div v-if="Role === ''" class="card shadow-sm mb-4 mx-auto" style="max-width: 450px">
+    <div id="loginForm" v-if="Role === ''" class="card shadow-sm mb-4 mx-auto" style="max-width: 450px">
 
             <div class="card-body p-4">
 
@@ -22,6 +22,10 @@ app.component('login-component', {
 
                 </div>
 
+                <div id="errorMessage" v-if="errorMessage" class="alert alert-danger" role="alert">
+                    {{ errorMessage }}
+                </div>
+                
                 <div class="mb-3">
 
                     <label class="form-label">Password</label>
@@ -50,15 +54,18 @@ app.component('login-component', {
         return {
             username: '',
             password: '',
-            Role: ''
+            Role: '',
+            errorMessage: ''
         }
     },
     methods: {
         login() {
+            this.errorMessage = '';
+
             axios.post(`${this.baseUrl}/api/auth/login`, null, {
                 params: {
-                    username : this.username,
-                    password : this.password 
+                    username: this.username,
+                    password: this.password
                 }
             })
             .then(response => {
@@ -67,8 +74,14 @@ app.component('login-component', {
             })
             .catch(error => {
                 console.error('Login failed:', error);
+
+                if (error.response?.status === 401) {
+                    this.errorMessage = 'Invalid username or password.';
+                }
+                else {
+                    this.errorMessage = 'An unexpected error occurred. Please try again.';
+                }
             });
-            console.log();
         }
     }
 })
